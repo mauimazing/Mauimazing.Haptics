@@ -9,6 +9,7 @@ Haptics for .NET MAUI. One `IHapticPlayer` API for Android, iOS, Mac Catalyst an
 
 ## Features
 
+- **System haptics.** Selection, success, warning, error and five impact styles, played with each platform's native haptics.
 - **One API for every platform.** Shared code uses `IHapticPlayer` and needs no `#if` blocks. Platforms without haptic hardware get a no-op implementation.
 - **Hardware detection.** `IsSupported` tells you whether the current device can play haptics, so you only offer haptics settings where they work.
 - **Dependency injection or static access.** Register with `UseMauimazingHaptics()` and inject `IHapticPlayer`, or use `HapticPlayer.Default`.
@@ -34,7 +35,42 @@ builder
     .UseMauimazingHaptics();
 ```
 
-Then inject `IHapticPlayer` wherever you need it:
+Then inject `IHapticPlayer` wherever you need it, and play a haptic:
+
+```csharp
+public class CheckoutViewModel(IHapticPlayer hapticPlayer)
+{
+    public void OnOrderPlaced() => hapticPlayer.Play(SystemHaptic.Success);
+}
+```
+
+If you don't use dependency injection, use the static `HapticPlayer.Default` instead:
+
+```csharp
+HapticPlayer.Default.Play(SystemHaptic.Selection);
+```
+
+## System haptics
+
+`Play(SystemHaptic)` plays a short, predefined haptic that feels like the haptics the platform uses itself. It returns immediately, and you can call it from any thread.
+
+| `SystemHaptic`                               | Use it when                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| `Selection`                                  | A selection changes, for example when a picker moves to the next value   |
+| `Success`                                    | A task or action succeeded                                               |
+| `Warning`                                    | A task or action produced a warning                                      |
+| `Error`                                      | A task or action failed                                                  |
+| `LightImpact`, `MediumImpact`, `HeavyImpact` | UI elements collide or snap into place. Match the weight to their size.  |
+| `SoftImpact`, `RigidImpact`                  | Soft and flexible, or hard and rigid, UI elements collide                |
+
+How each platform plays them:
+
+- **iOS** uses UIKit's feedback generators (`UISelectionFeedbackGenerator`, `UINotificationFeedbackGenerator` and `UIImpactFeedbackGenerator`), so the haptics are the same ones the system uses.
+- **Android** uses the device's haptic primitives on Android 11 and later, where the device supports them. Otherwise it uses the predefined tick and click effects that the device maker tuned, on Android 10 and later, and short vibration patterns on older versions. On those older devices, if the vibration motor can't change its strength, stronger haptics play longer pulses.
+
+Haptics follow the user's settings. iOS skips them when System Haptics is turned off, and Android skips them when touch feedback is turned off.
+
+You don't need to check `IsSupported` before you call `Play`: on devices without haptic hardware, nothing happens. Use `IsSupported` to decide whether to show haptics settings in your app:
 
 ```csharp
 public class SettingsViewModel(IHapticPlayer hapticPlayer)
@@ -42,8 +78,6 @@ public class SettingsViewModel(IHapticPlayer hapticPlayer)
     public bool HapticsAvailable => hapticPlayer.IsSupported;
 }
 ```
-
-If you don't use dependency injection, use the static `HapticPlayer.Default` instead.
 
 ## Platform support
 
@@ -56,9 +90,11 @@ If you don't use dependency injection, use the static `HapticPlayer.Default` ins
 
 Check `IHapticPlayer.IsSupported` before you rely on haptics. It returns `false` on simulators, iPads and Macs.
 
+On Android, playing haptics needs the `VIBRATE` permission. The package adds it to your app's manifest automatically, so you don't have to declare it.
+
 ## Sample app
 
-The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/samples) folder has a .NET MAUI app for Android and iOS that uses the plugin and shows what it detects on your device. Clone the repository and run it to try the plugin before you add it to your own app:
+The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/samples) folder has a .NET MAUI app for Android and iOS with a button for every haptic. It also shows what the plugin detects on your device. Clone the repository and run it to try the plugin before you add it to your own app:
 
 ```shell
 dotnet build samples/Mauimazing.Haptics.Sample -t:Run -f net10.0-android
@@ -69,7 +105,7 @@ Haptics need real hardware, so use a physical phone to test them. The [sample RE
 
 ## Roadmap
 
-- [ ] System haptics: selection, success, warning, error, impacts
+- [x] System haptics: selection, success, warning, error, impacts
 - [ ] Custom patterns: taps and buzzes with intensity and sharpness
 - [ ] AHAP file playback on iOS and Android
 - [ ] Built-in pattern library
