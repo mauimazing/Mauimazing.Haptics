@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, test and pack
+    # Windows can compile the Android, iOS, Mac Catalyst and Windows targets of a library without a Mac.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          workloads: maui
+
+      - name: Test
+        run: dotnet test --project tests/Mauimazing.Haptics.Tests/Mauimazing.Haptics.Tests.csproj -c Release
+
+      - name: Pack
+        run: dotnet pack src/Mauimazing.Haptics/Mauimazing.Haptics.csproj -c Release -o artifacts
+
+      - name: Build sample app (Android)
+        run: dotnet build samples/Mauimazing.Haptics.Sample/Mauimazing.Haptics.Sample.csproj -c Release -f net10.0-android

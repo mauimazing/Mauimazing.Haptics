@@ -1,0 +1,3 @@
+# AppDelegate and SceneDelegate are names required by the Apple platforms and MAUI templates.
+[**/Platforms/{iOS,MacCatalyst}/*Delegate.cs]
+dotnet_diagnostic.CA1711.severity = none

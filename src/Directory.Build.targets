@@ -1,0 +1,47 @@
+<Project>
+
+	<!--
+		Filename-based multi-targeting, the same convention dotnet/maui uses:
+		  *.android.cs       Android only
+		  *.ios.cs           iOS only
+		  *.maccatalyst.cs   Mac Catalyst only
+		  *.macios.cs        iOS and Mac Catalyst
+		  *.windows.cs       Windows only
+		  *.net.cs           platform-neutral target (net10.0), e.g. for unit tests
+		Excluded files remain visible in the IDE as None items.
+	-->
+	<PropertyGroup>
+		<_MauimazingTargetPlatform>$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</_MauimazingTargetPlatform>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(_MauimazingTargetPlatform)' != 'android'">
+		<Compile Remove="**/*.android.cs" />
+		<None Include="**/*.android.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(_MauimazingTargetPlatform)' != 'ios'">
+		<Compile Remove="**/*.ios.cs" />
+		<None Include="**/*.ios.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(_MauimazingTargetPlatform)' != 'maccatalyst'">
+		<Compile Remove="**/*.maccatalyst.cs" />
+		<None Include="**/*.maccatalyst.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(_MauimazingTargetPlatform)' != 'ios' AND '$(_MauimazingTargetPlatform)' != 'maccatalyst'">
+		<Compile Remove="**/*.macios.cs" />
+		<None Include="**/*.macios.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(_MauimazingTargetPlatform)' != 'windows'">
+		<Compile Remove="**/*.windows.cs" />
+		<None Include="**/*.windows.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(_MauimazingTargetPlatform)' != ''">
+		<Compile Remove="**/*.net.cs" />
+		<None Include="**/*.net.cs" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+	</ItemGroup>
+
+</Project>

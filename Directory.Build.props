@@ -1,0 +1,22 @@
+<Project>
+
+	<!-- Settings shared by every project in this repository (library, tests and samples). -->
+	<PropertyGroup>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AnalysisLevel>latest-recommended</AnalysisLevel>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<!-- Required for IDE0005 (unnecessary usings) to run during build. -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<IsPackable>false</IsPackable>
+		<ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+	</PropertyGroup>
+
+	<PropertyGroup Label="mauimazing">
+		<Authors>mauimazing</Authors>
+		<Company>mauimazing</Company>
+		<Copyright>Copyright (c) mauimazing</Copyright>
+		<NeutralLanguage>en</NeutralLanguage>
+	</PropertyGroup>
+
+</Project>

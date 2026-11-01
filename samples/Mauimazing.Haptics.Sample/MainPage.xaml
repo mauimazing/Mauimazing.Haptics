@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Mauimazing.Haptics.Sample"
+             x:Class="Mauimazing.Haptics.Sample.MainPage"
+             x:DataType="local:MainViewModel"
+             Title="Mauimazing.Haptics">
+
+    <ContentPage.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+        </Style>
+
+        <Style x:Key="CardTitle" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+        </Style>
+
+        <Style x:Key="Caption" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+        </Style>
+
+        <Style x:Key="Code" TargetType="Label">
+            <Setter Property="FontFamily" Value="{OnPlatform iOS=Menlo, Android=monospace}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+        </Style>
+
+        <Style x:Key="CodeResult" TargetType="Label" BasedOn="{StaticResource Code}">
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="RowName" TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+        </Style>
+
+        <Style x:Key="RowValue" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label Text="This app shows what Mauimazing.Haptics detects on your device. Run it on a physical phone to test real haptic hardware." />
+
+            <!-- Is haptic hardware available? -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+                    <Border Grid.RowSpan="2"
+                            WidthRequest="48"
+                            HeightRequest="48"
+                            VerticalOptions="Start"
+                            StrokeShape="Ellipse"
+                            StrokeThickness="0"
+                            BackgroundColor="{StaticResource Gray500}">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSupported}" Value="True">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Success}" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <!-- Decorative: the title next to it says the same thing to screen readers. -->
+                        <Label Text="{Binding StatusGlyph}"
+                               AutomationProperties.IsInAccessibleTree="False"
+                               TextColor="{StaticResource White}"
+                               FontSize="24"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+
+                    <Label Grid.Column="1"
+                           Text="{Binding StatusTitle}"
+                           Style="{StaticResource CardTitle}" />
+                    <Label Grid.Column="1"
+                           Grid.Row="1"
+                           Text="{Binding StatusDetail}" />
+                </Grid>
+            </Border>
+
+            <!-- The calls this app makes, with their results on this device. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="API" Style="{StaticResource CardTitle}" />
+
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="builder.UseMauimazingHaptics();" Style="{StaticResource Code}" />
+                        <Label Text="Registers IHapticPlayer in MauiProgram.cs" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="hapticPlayer.IsSupported" Style="{StaticResource Code}" />
+                            <Label Text="IHapticPlayer injected into MainViewModel" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding InjectedResult}" Style="{StaticResource CodeResult}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="HapticPlayer.Default.IsSupported" Style="{StaticResource Code}" />
+                            <Label Text="Static access, without dependency injection" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding StaticResult}" Style="{StaticResource CodeResult}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="ReferenceEquals(hapticPlayer, HapticPlayer.Default)" Style="{StaticResource Code}" />
+                            <Label Text="Both routes return the same instance" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding SameInstanceResult}" Style="{StaticResource CodeResult}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Device details that explain the result above. -->
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="10">
+                    <Label Grid.ColumnSpan="2" Text="Device" Style="{StaticResource CardTitle}" />
+
+                    <Label Grid.Row="1" Text="Platform" Style="{StaticResource RowName}" />
+                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Platform}" Style="{StaticResource RowValue}" />
+
+                    <Label Grid.Row="2" Text="Model" Style="{StaticResource RowName}" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Model}" Style="{StaticResource RowValue}" />
+
+                    <Label Grid.Row="3" Text="Idiom" Style="{StaticResource RowName}" />
+                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding Idiom}" Style="{StaticResource RowValue}" />
+
+                    <Label Grid.Row="4" Text="Type" Style="{StaticResource RowName}" />
+                    <Label Grid.Row="4" Grid.Column="1" Text="{Binding DeviceKind}" Style="{StaticResource RowValue}" />
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
