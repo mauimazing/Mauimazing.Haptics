@@ -1,7 +1,9 @@
+using System.Windows.Input;
+
 namespace Mauimazing.Haptics.Sample;
 
 /// <summary>
-/// Shows what Mauimazing.Haptics reports on the current device.
+/// Shows what Mauimazing.Haptics reports on the current device, and plays its haptics.
 /// </summary>
 public sealed class MainViewModel
 {
@@ -31,7 +33,10 @@ public sealed class MainViewModel
 		Model = $"{device.Manufacturer} {device.Model}";
 		Idiom = device.Idiom.ToString();
 		DeviceKind = device.DeviceType == DeviceType.Virtual ? "Emulator or simulator" : "Physical device";
+		PlayCommand = new Command<SystemHaptic>(hapticPlayer.Play);
 	}
+
+	public ICommand PlayCommand { get; }
 
 	public bool IsSupported { get; }
 

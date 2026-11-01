@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Mauimazing.Haptics.Sample"
+             xmlns:haptics="clr-namespace:Mauimazing.Haptics;assembly=Mauimazing.Haptics"
              x:Class="Mauimazing.Haptics.Sample.MainPage"
              x:DataType="local:MainViewModel"
              Title="Mauimazing.Haptics">
@@ -18,6 +19,13 @@
             <Setter Property="FontFamily" Value="OpenSansSemibold" />
             <Setter Property="FontSize" Value="18" />
             <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+        </Style>
+
+        <Style x:Key="Section" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+            <Setter Property="SemanticProperties.HeadingLevel" Value="Level3" />
         </Style>
 
         <Style x:Key="Caption" TargetType="Label">
@@ -83,6 +91,66 @@
                            Grid.Row="1"
                            Text="{Binding StatusDetail}" />
                 </Grid>
+            </Border>
+
+            <!-- A button for every system haptic. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="16">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="System haptics" Style="{StaticResource CardTitle}" />
+                        <Label Text="Tap a button to feel it. Each one calls hapticPlayer.Play(SystemHaptic.…)." Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Selection" Style="{StaticResource Section}" />
+                        <Button Text="Selection"
+                                Command="{Binding PlayCommand}"
+                                CommandParameter="{x:Static haptics:SystemHaptic.Selection}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Notification" Style="{StaticResource Section}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Button Text="Success"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.Success}" />
+                            <Button Grid.Column="1"
+                                    Text="Warning"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.Warning}" />
+                            <Button Grid.Column="2"
+                                    Text="Error"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.Error}" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Impact" Style="{StaticResource Section}" />
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                            <Button Text="Light"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.LightImpact}" />
+                            <Button Grid.Column="1"
+                                    Text="Medium"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.MediumImpact}" />
+                            <Button Grid.Column="2"
+                                    Text="Heavy"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.HeavyImpact}" />
+                            <Button Grid.Row="1"
+                                    Text="Soft"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.SoftImpact}" />
+                            <Button Grid.Row="1"
+                                    Grid.Column="1"
+                                    Text="Rigid"
+                                    Command="{Binding PlayCommand}"
+                                    CommandParameter="{x:Static haptics:SystemHaptic.RigidImpact}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
             </Border>
 
             <!-- The calls this app makes, with their results on this device. -->

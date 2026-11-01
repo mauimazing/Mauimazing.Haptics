@@ -1,19 +1,21 @@
 # Mauimazing.Haptics sample app
 
-A small .NET MAUI app for Android and iOS that shows how to use Mauimazing.Haptics and what it detects on your device. Use it to try the plugin before you add it to your own app, or to test changes to the library. It references the library source, so every change under `src/` shows up the next time you run it.
+A small .NET MAUI app for Android and iOS that plays every haptic Mauimazing.Haptics offers and shows what it detects on your device. Use it to try the plugin before you add it to your own app, or to test changes to the library. It references the library source, so every change under `src/` shows up the next time you run it.
 
 ## What it shows
 
+- **System haptics:** a button for every `SystemHaptic`, grouped into selection, notification and impact. Tap one to feel it.
 - **Haptics support:** whether the device has haptic hardware (`IHapticPlayer.IsSupported`), with a reason when it doesn't, for example "The iOS Simulator has no Taptic Engine".
 - **API:** the calls the app makes and what they return on this device: the injected `IHapticPlayer`, the static `HapticPlayer.Default`, and a check that both return the same instance.
 - **Device:** platform, OS version, model, idiom and whether it runs on a physical device or an emulator/simulator.
 
-The interesting code is in two files:
+The interesting code is in three files:
 
 | File | What it does |
 | ---- | ------------ |
 | [`MauiProgram.cs`](Mauimazing.Haptics.Sample/MauiProgram.cs) | Registers the plugin with `UseMauimazingHaptics()` |
-| [`MainViewModel.cs`](Mauimazing.Haptics.Sample/MainViewModel.cs) | Gets `IHapticPlayer` injected and reads `IsSupported` |
+| [`MainViewModel.cs`](Mauimazing.Haptics.Sample/MainViewModel.cs) | Gets `IHapticPlayer` injected, reads `IsSupported` and plays haptics with `Play` |
+| [`MainPage.xaml`](Mauimazing.Haptics.Sample/MainPage.xaml) | Binds each button to `PlayCommand`, with its `SystemHaptic` as the command parameter |
 
 ## Requirements
 

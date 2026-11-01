@@ -2,6 +2,8 @@ namespace Mauimazing.Haptics.Tests;
 
 public sealed class HapticPlayerTests : IDisposable
 {
+	public static TheoryData<SystemHaptic> SystemHaptics => new(Enum.GetValues<SystemHaptic>());
+
 	public void Dispose() => HapticPlayer.SetDefault(null);
 
 	[Fact]
@@ -16,6 +18,25 @@ public sealed class HapticPlayerTests : IDisposable
 	[Fact]
 	public void Default_OnPlatformNeutralTarget_IsNotSupported() =>
 		Assert.False(HapticPlayer.Default.IsSupported);
+
+	[Theory]
+	[MemberData(nameof(SystemHaptics))]
+	public void Play_OnPlatformNeutralTarget_DoesNotThrow(SystemHaptic haptic)
+	{
+		var exception = Record.Exception(() => HapticPlayer.Default.Play(haptic));
+
+		Assert.Null(exception);
+	}
+
+	[Theory]
+	[InlineData(-1)]
+	[InlineData(int.MaxValue)]
+	public void Play_UndefinedHaptic_ThrowsArgumentOutOfRangeException(int value)
+	{
+		var exception = Assert.Throws<ArgumentOutOfRangeException>(() => HapticPlayer.Default.Play((SystemHaptic)value));
+
+		Assert.Equal("haptic", exception.ParamName);
+	}
 
 	[Fact]
 	public void SetDefault_ReplacesDefaultImplementation()
@@ -46,5 +67,9 @@ public sealed class HapticPlayerTests : IDisposable
 	private sealed class FakeHapticPlayer : IHapticPlayer
 	{
 		public bool IsSupported => true;
+
+		public void Play(SystemHaptic haptic)
+		{
+		}
 	}
 }
