@@ -39,6 +39,28 @@ public sealed class HapticPlayerTests : IDisposable
 	}
 
 	[Fact]
+	public void Play_Pattern_OnPlatformNeutralTarget_DoesNotThrow()
+	{
+		var pattern = new HapticPattern(
+		[
+			HapticEvent.Tap(1f, 0.5f),
+			HapticEvent.Buzz(0.5f, 0.2f, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(100)),
+		]);
+
+		var exception = Record.Exception(() => HapticPlayer.Default.Play(pattern));
+
+		Assert.Null(exception);
+	}
+
+	[Fact]
+	public void Play_NullPattern_ThrowsArgumentNullException()
+	{
+		var exception = Assert.Throws<ArgumentNullException>(() => HapticPlayer.Default.Play((HapticPattern)null!));
+
+		Assert.Equal("pattern", exception.ParamName);
+	}
+
+	[Fact]
 	public void SetDefault_ReplacesDefaultImplementation()
 	{
 		var fake = new FakeHapticPlayer();
@@ -69,6 +91,10 @@ public sealed class HapticPlayerTests : IDisposable
 		public bool IsSupported => true;
 
 		public void Play(SystemHaptic haptic)
+		{
+		}
+
+		public void Play(HapticPattern pattern)
 		{
 		}
 	}

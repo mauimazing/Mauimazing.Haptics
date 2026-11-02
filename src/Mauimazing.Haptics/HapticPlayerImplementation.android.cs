@@ -20,12 +20,7 @@ internal sealed partial class HapticPlayerImplementation
 
 	private static partial void PlayCore(SystemHaptic haptic)
 	{
-		if (GetVibrator() is not { HasVibrator: true } vibrator)
-		{
-			return;
-		}
-
-		if (!OperatingSystem.IsAndroidVersionAtLeast(33) && !IsTouchFeedbackEnabled())
+		if (GetTouchFeedbackVibrator() is not { } vibrator)
 		{
 			return;
 		}
@@ -36,7 +31,7 @@ internal sealed partial class HapticPlayerImplementation
 
 		if (OperatingSystem.IsAndroidVersionAtLeast(30) && CreateComposition(vibrator, taps) is { } composition)
 		{
-			Vibrate(vibrator, composition);
+			Vibrate(vibrator, composition, VibrationUsage.Touch);
 		}
 		else if (OperatingSystem.IsAndroidVersionAtLeast(29))
 		{
@@ -44,24 +39,71 @@ internal sealed partial class HapticPlayerImplementation
 		}
 		else if (OperatingSystem.IsAndroidVersionAtLeast(26))
 		{
-			Vibrate(vibrator, CreateWaveform(vibrator, taps));
+			Vibrate(vibrator, CreateWaveform(vibrator, taps), VibrationUsage.Touch);
 		}
 		else
 		{
-			vibrator.Vibrate(GetPulseTimings(taps, hasAmplitudeControl: false), -1, CreateTouchAudioAttributes());
+			vibrator.Vibrate(GetPulseTimings(taps, hasAmplitudeControl: false), -1, CreateAudioAttributes(VibrationUsage.Touch));
 		}
 	}
 
-	[SupportedOSPlatform("android26.0")]
-	private static void Vibrate(Vibrator vibrator, VibrationEffect effect)
+	private static partial void PlayCore(HapticPattern pattern)
 	{
-		if (OperatingSystem.IsAndroidVersionAtLeast(33))
+		if (GetVibrator() is not { HasVibrator: true } vibrator)
 		{
-			vibrator.Vibrate(effect, VibrationAttributes.CreateForUsage((int)VibrationAttributesUsageType.Touch));
+			return;
+		}
+
+		_handler?.RemoveCallbacksAndMessages(null);
+
+		if (OperatingSystem.IsAndroidVersionAtLeast(30) && CreateComposition(vibrator, pattern) is { } composition)
+		{
+			Vibrate(vibrator, composition, VibrationUsage.Media);
+		}
+		else if (OperatingSystem.IsAndroidVersionAtLeast(26))
+		{
+			Vibrate(vibrator, CreateWaveform(vibrator, pattern), VibrationUsage.Media);
 		}
 		else
 		{
-			vibrator.Vibrate(effect, CreateTouchAudioAttributes());
+			var timings = VibrationTimeline.GetOnOffTimings(GetSegments(pattern, hasAmplitudeControl: false));
+
+			vibrator.Vibrate(timings, -1, CreateAudioAttributes(VibrationUsage.Media));
+		}
+	}
+
+	private static Vibrator? GetTouchFeedbackVibrator()
+	{
+		if (GetVibrator() is not { HasVibrator: true } vibrator)
+		{
+			return null;
+		}
+
+		if (!OperatingSystem.IsAndroidVersionAtLeast(33) && !IsTouchFeedbackEnabled())
+		{
+			return null;
+		}
+
+		return vibrator;
+	}
+
+	[SupportedOSPlatform("android26.0")]
+	private static void Vibrate(Vibrator vibrator, VibrationEffect effect, VibrationUsage usage)
+	{
+		if (OperatingSystem.IsAndroidVersionAtLeast(33))
+		{
+			var usageType = usage switch
+			{
+				VibrationUsage.Touch => VibrationAttributesUsageType.Touch,
+				VibrationUsage.Media => VibrationAttributesUsageType.Media,
+				_ => throw new UnreachableException($"Unhandled {nameof(VibrationUsage)}: {usage}."),
+			};
+
+			vibrator.Vibrate(effect, VibrationAttributes.CreateForUsage((int)usageType));
+		}
+		else
+		{
+			vibrator.Vibrate(effect, CreateAudioAttributes(usage));
 		}
 	}
 
@@ -138,6 +180,49 @@ internal sealed partial class HapticPlayerImplementation
 		return composition.Compose();
 	}
 
+	[SupportedOSPlatform("android30.0")]
+	private static VibrationEffect? CreateComposition(Vibrator vibrator, HapticPattern pattern)
+	{
+		var events = pattern.Events;
+		var primitives = new int[events.Count];
+
+		for (var i = 0; i < events.Count; i++)
+		{
+			if (events[i].Kind != HapticEventKind.Tap || GetPrimitive(GetTapKind(events[i].Sharpness)) is not { } primitive)
+			{
+				return null;
+			}
+
+			primitives[i] = primitive;
+		}
+
+		if (!vibrator.AreAllPrimitivesSupported(primitives))
+		{
+			return null;
+		}
+
+		var durations = OperatingSystem.IsAndroidVersionAtLeast(31)
+			? vibrator.GetPrimitiveDurations(primitives)
+			: new int[primitives.Length];
+		var composition = VibrationEffect.StartComposition();
+		long end = 0;
+
+		for (var i = 0; i < events.Count; i++)
+		{
+			var start = VibrationTimeline.ToMilliseconds(events[i].Time);
+
+			if (start < end)
+			{
+				return null;
+			}
+
+			composition.AddPrimitive(primitives[i], events[i].Intensity, (int)(start - end));
+			end = start + durations[i];
+		}
+
+		return composition.Compose();
+	}
+
 	[SupportedOSPlatform("android29.0")]
 	private static void PlayPredefined(Vibrator vibrator, Tap[] taps)
 	{
@@ -151,11 +236,11 @@ internal sealed partial class HapticPlayerImplementation
 
 			if (start == 0)
 			{
-				Vibrate(vibrator, effect);
+				Vibrate(vibrator, effect, VibrationUsage.Touch);
 			}
 			else
 			{
-				GetHandler().PostDelayed(() => Vibrate(vibrator, effect), start);
+				GetHandler().PostDelayed(() => Vibrate(vibrator, effect, VibrationUsage.Touch), start);
 			}
 
 			start += GetBasePulseDuration(tap.Kind);
@@ -176,10 +261,36 @@ internal sealed partial class HapticPlayerImplementation
 		return VibrationEffect.CreateWaveform(GetPulseTimings(taps, hasAmplitudeControl: false), -1)!;
 	}
 
+	[SupportedOSPlatform("android26.0")]
+	private static VibrationEffect CreateWaveform(Vibrator vibrator, HapticPattern pattern)
+	{
+		if (vibrator.HasAmplitudeControl)
+		{
+			var segments = GetSegments(pattern, hasAmplitudeControl: true);
+
+			return VibrationEffect.CreateWaveform(
+				Array.ConvertAll(segments, static s => s.DurationMilliseconds),
+				Array.ConvertAll(segments, static s => ToAmplitude(s.Intensity)),
+				-1)!;
+		}
+
+		return VibrationEffect.CreateWaveform(VibrationTimeline.GetOnOffTimings(GetSegments(pattern, hasAmplitudeControl: false)), -1)!;
+	}
+
+	private static VibrationSegment[] GetSegments(HapticPattern pattern, bool hasAmplitudeControl) =>
+		VibrationTimeline.Create(
+			pattern,
+			tap => GetPulseDuration(new(GetTapKind(tap.Sharpness), tap.Intensity), hasAmplitudeControl));
+
 	// Before Android 13, vibrations take audio attributes. Android treats the sonification usage as touch feedback.
-	private static AudioAttributes CreateTouchAudioAttributes() =>
+	private static AudioAttributes CreateAudioAttributes(VibrationUsage usage) =>
 		new AudioAttributes.Builder()
-			.SetUsage(AudioUsageKind.AssistanceSonification)!
+			.SetUsage(usage switch
+			{
+				VibrationUsage.Touch => AudioUsageKind.AssistanceSonification,
+				VibrationUsage.Media => AudioUsageKind.Media,
+				_ => throw new UnreachableException($"Unhandled {nameof(VibrationUsage)}: {usage}."),
+			})!
 			.Build()!;
 
 	// Alternating off and on durations in milliseconds, starting with the pause before the first tap.
@@ -204,11 +315,20 @@ internal sealed partial class HapticPlayerImplementation
 
 		for (var i = 0; i < taps.Length; i++)
 		{
-			amplitudes[(2 * i) + 1] = (int)MathF.Ceiling(taps[i].Intensity * 255);
+			amplitudes[(2 * i) + 1] = ToAmplitude(taps[i].Intensity);
 		}
 
 		return amplitudes;
 	}
+
+	private static int ToAmplitude(float intensity) => (int)MathF.Ceiling(intensity * 255);
+
+	private static TapKind GetTapKind(float sharpness) => sharpness switch
+	{
+		< 1f / 3 => TapKind.Thud,
+		< 2f / 3 => TapKind.Click,
+		_ => TapKind.Tick,
+	};
 
 	[SupportedOSPlatform("android30.0")]
 	private static int? GetPrimitive(TapKind kind) => kind switch
@@ -243,12 +363,18 @@ internal sealed partial class HapticPlayerImplementation
 	};
 
 	/// <summary>
-	/// One tap in a system haptic.
+	/// One tap in a haptic.
 	/// </summary>
 	/// <param name="Kind">How the tap feels.</param>
 	/// <param name="Intensity">How strong the tap is, from 0 (exclusive) to 1.</param>
 	/// <param name="DelayMilliseconds">The pause before the tap, measured from the end of the previous tap.</param>
 	private readonly record struct Tap(TapKind Kind, float Intensity, int DelayMilliseconds = 0);
+
+	private enum VibrationUsage
+	{
+		Touch,
+		Media,
+	}
 
 	private enum TapKind
 	{

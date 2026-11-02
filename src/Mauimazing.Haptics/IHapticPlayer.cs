@@ -26,4 +26,23 @@ public interface IHapticPlayer
 	/// </remarks>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="haptic"/> is not a defined <see cref="SystemHaptic"/> value.</exception>
 	void Play(SystemHaptic haptic);
+
+	/// <summary>
+	/// Plays a custom pattern of taps and buzzes.
+	/// </summary>
+	/// <param name="pattern">The pattern to play.</param>
+	/// <remarks>
+	/// <para>
+	/// The pattern plays in the background, so this method returns immediately, and you can call it from any thread.
+	/// Playing a pattern stops the pattern that is playing. You don't need to check <see cref="IsSupported"/> first: on
+	/// devices without haptic hardware, nothing happens. The platform can also skip the pattern, for example when the
+	/// user has turned off vibration in the device settings, or when the platform can't play the pattern.
+	/// </para>
+	/// <para>
+	/// iOS plays intensity and sharpness exactly. Android can't set sharpness directly, so it picks the closest haptic
+	/// primitive for each tap, and plays buzzes with their intensity only.
+	/// </para>
+	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="pattern"/> is <see langword="null"/>.</exception>
+	void Play(HapticPattern pattern);
 }

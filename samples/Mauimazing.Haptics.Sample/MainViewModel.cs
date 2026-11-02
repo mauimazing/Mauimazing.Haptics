@@ -34,9 +34,28 @@ public sealed class MainViewModel
 		Idiom = device.Idiom.ToString();
 		DeviceKind = device.DeviceType == DeviceType.Virtual ? "Emulator or simulator" : "Physical device";
 		PlayCommand = new Command<SystemHaptic>(hapticPlayer.Play);
+		PlayPatternCommand = new Command<HapticPattern>(hapticPlayer.Play);
+		PlayTapCommand = new Command(() => hapticPlayer.Play(new HapticPattern(
+		[
+			HapticEvent.Tap((float)Intensity, (float)Sharpness),
+		])));
+		PlayBuzzCommand = new Command(() => hapticPlayer.Play(new HapticPattern(
+		[
+			HapticEvent.Buzz((float)Intensity, (float)Sharpness, TimeSpan.FromMilliseconds(500)),
+		])));
 	}
 
 	public ICommand PlayCommand { get; }
+
+	public ICommand PlayPatternCommand { get; }
+
+	public ICommand PlayTapCommand { get; }
+
+	public ICommand PlayBuzzCommand { get; }
+
+	public double Intensity { get; set; } = 1;
+
+	public double Sharpness { get; set; } = 0.5;
 
 	public bool IsSupported { get; }
 

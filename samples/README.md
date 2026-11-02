@@ -5,17 +5,19 @@ A small .NET MAUI app for Android and iOS that plays every haptic Mauimazing.Hap
 ## What it shows
 
 - **System haptics:** a button for every `SystemHaptic`, grouped into selection, notification and impact. Tap one to feel it.
+- **Custom patterns:** sliders for intensity and sharpness with a button that plays a tap and one that plays a buzz, so you can feel what the values do. Below them are example patterns: heartbeat, knock, ramp up, rumble and explosion.
 - **Haptics support:** whether the device has haptic hardware (`IHapticPlayer.IsSupported`), with a reason when it doesn't, for example "The iOS Simulator has no Taptic Engine".
 - **API:** the calls the app makes and what they return on this device: the injected `IHapticPlayer`, the static `HapticPlayer.Default`, and a check that both return the same instance.
 - **Device:** platform, OS version, model, idiom and whether it runs on a physical device or an emulator/simulator.
 
-The interesting code is in three files:
+The interesting code is in four files:
 
 | File | What it does |
 | ---- | ------------ |
 | [`MauiProgram.cs`](Mauimazing.Haptics.Sample/MauiProgram.cs) | Registers the plugin with `UseMauimazingHaptics()` |
 | [`MainViewModel.cs`](Mauimazing.Haptics.Sample/MainViewModel.cs) | Gets `IHapticPlayer` injected, reads `IsSupported` and plays haptics with `Play` |
-| [`MainPage.xaml`](Mauimazing.Haptics.Sample/MainPage.xaml) | Binds each button to `PlayCommand`, with its `SystemHaptic` as the command parameter |
+| [`SamplePatterns.cs`](Mauimazing.Haptics.Sample/SamplePatterns.cs) | Defines the example patterns from taps and buzzes |
+| [`MainPage.xaml`](Mauimazing.Haptics.Sample/MainPage.xaml) | Binds each system haptic button to `PlayCommand` with its `SystemHaptic`, and each example to `PlayPatternCommand` with its `HapticPattern` |
 
 ## Requirements
 

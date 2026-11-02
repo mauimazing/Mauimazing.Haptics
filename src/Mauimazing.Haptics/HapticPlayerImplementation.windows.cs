@@ -8,4 +8,8 @@ internal sealed partial class HapticPlayerImplementation
 	{
 		// No haptic hardware, so there's nothing to play.
 	}
+
+	private static partial void PlayCore(HapticPattern pattern)
+	{
+	}
 }

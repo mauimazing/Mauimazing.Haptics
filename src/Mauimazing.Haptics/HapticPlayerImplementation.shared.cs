@@ -15,8 +15,20 @@ internal sealed partial class HapticPlayerImplementation : IHapticPlayer
 		PlayCore(haptic);
 	}
 
+	public void Play(HapticPattern pattern)
+	{
+		ArgumentNullException.ThrowIfNull(pattern);
+
+		PlayCore(pattern);
+	}
+
 	/// <summary>
-	/// Plays <paramref name="haptic"/> on the current platform. <see cref="Play"/> has already validated it.
+	/// Plays <paramref name="haptic"/> on the current platform. <see cref="Play(SystemHaptic)"/> has already validated it.
 	/// </summary>
 	private static partial void PlayCore(SystemHaptic haptic);
+
+	/// <summary>
+	/// Plays <paramref name="pattern"/> on the current platform. <see cref="Play(HapticPattern)"/> has already validated it.
+	/// </summary>
+	private static partial void PlayCore(HapticPattern pattern);
 }

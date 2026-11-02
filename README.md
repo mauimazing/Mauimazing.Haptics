@@ -10,6 +10,7 @@ Haptics for .NET MAUI. One `IHapticPlayer` API for Android, iOS, Mac Catalyst an
 ## Features
 
 - **System haptics.** Selection, success, warning, error and five impact styles, played with each platform's native haptics.
+- **Custom patterns.** Design your own haptics from taps and buzzes, each with its own intensity and sharpness.
 - **One API for every platform.** Shared code uses `IHapticPlayer` and needs no `#if` blocks. Platforms without haptic hardware get a no-op implementation.
 - **Hardware detection.** `IsSupported` tells you whether the current device can play haptics, so you only offer haptics settings where they work.
 - **Dependency injection or static access.** Register with `UseMauimazingHaptics()` and inject `IHapticPlayer`, or use `HapticPlayer.Default`.
@@ -79,6 +80,43 @@ public class SettingsViewModel(IHapticPlayer hapticPlayer)
 }
 ```
 
+## Custom patterns
+
+`Play(HapticPattern)` plays a haptic you design yourself. A pattern is a list of events, and each event is a tap or a buzz:
+
+- A **tap** (`HapticEvent.Tap`) is a short, single impulse, like a knock.
+- A **buzz** (`HapticEvent.Buzz`) is a vibration that lasts as long as you say.
+
+Every event has an **intensity** and a **sharpness**, both from 0 to 1. Intensity sets how strong the event feels. Sharpness sets how it feels: low values feel round and dull, high values feel crisp and precise. `time` sets when the event starts, measured from the start of the pattern.
+
+```csharp
+var heartbeat = new HapticPattern(
+[
+    HapticEvent.Tap(intensity: 1f, sharpness: 0.3f),
+    HapticEvent.Tap(intensity: 0.6f, sharpness: 0.2f, time: TimeSpan.FromMilliseconds(150)),
+]);
+
+hapticPlayer.Play(heartbeat);
+```
+
+```csharp
+var rumble = new HapticPattern(
+[
+    HapticEvent.Buzz(intensity: 0.6f, sharpness: 0.1f, duration: TimeSpan.FromMilliseconds(600)),
+]);
+```
+
+Patterns are immutable, so create them once and reuse them. Events can overlap. Like `Play(SystemHaptic)`, `Play(HapticPattern)` returns immediately and you can call it from any thread. Playing a pattern stops the pattern that is playing.
+
+Patterns aren't touch feedback, so Android plays them as media vibrations: turning off touch feedback doesn't skip them, but on Android 13 and later, turning off media vibration does.
+
+How each platform plays them:
+
+- **iOS** plays patterns with Core Haptics, which supports intensity and sharpness directly. Overlapping events play together.
+- **Android** can't set sharpness directly:
+  - Patterns made only of taps use the device's haptic primitives on Android 11 and later, where the device supports them. Sharpness picks the primitive: low sharpness plays a thud, medium a click and high a tick. Intensity sets its strength.
+  - Patterns with buzzes, patterns with taps that start before the previous primitive ends, and devices without haptic primitives play as a waveform. Intensity sets the vibration strength, and where events overlap, the stronger one wins. If the vibration motor can't change its strength, stronger taps play longer pulses.
+
 ## Platform support
 
 | Platform     | Minimum version | Haptics                         |
@@ -94,7 +132,7 @@ On Android, playing haptics needs the `VIBRATE` permission. The package adds it 
 
 ## Sample app
 
-The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/samples) folder has a .NET MAUI app for Android and iOS with a button for every haptic. It also shows what the plugin detects on your device. Clone the repository and run it to try the plugin before you add it to your own app:
+The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/samples) folder has a .NET MAUI app for Android and iOS with a button for every system haptic, sliders to try intensity and sharpness, and example patterns. It also shows what the plugin detects on your device. Clone the repository and run it to try the plugin before you add it to your own app:
 
 ```shell
 dotnet build samples/Mauimazing.Haptics.Sample -t:Run -f net10.0-android
@@ -106,7 +144,7 @@ Haptics need real hardware, so use a physical phone to test them. The [sample RE
 ## Roadmap
 
 - [x] System haptics: selection, success, warning, error, impacts
-- [ ] Custom patterns: taps and buzzes with intensity and sharpness
+- [x] Custom patterns: taps and buzzes with intensity and sharpness
 - [ ] AHAP file playback on iOS and Android
 - [ ] Built-in pattern library
 
