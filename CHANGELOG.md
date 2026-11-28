@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/mauimazing/Mauimazing.Haptics/compare/v0.1.0...v0.1.1) (2026-11-28)
+
+
+### Miscellaneous Chores
+
+* release 0.1.1 ([#26](https://github.com/mauimazing/Mauimazing.Haptics/issues/26)) ([6ea9504](https://github.com/mauimazing/Mauimazing.Haptics/commit/6ea95048326ec807197879536b81a5f1918ca126))
+
 ## 0.1.0 (2026-11-02)
 
 
