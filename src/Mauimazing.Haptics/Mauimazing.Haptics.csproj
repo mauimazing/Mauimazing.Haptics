@@ -16,7 +16,7 @@
 
 	<PropertyGroup Label="Package">
 		<!-- Managed by release-please. Do not edit by hand. -->
-		<VersionPrefix>0.1.0</VersionPrefix> <!-- x-release-please-version -->
+		<VersionPrefix>0.1.1</VersionPrefix> <!-- x-release-please-version -->
 		<Title>Mauimazing.Haptics</Title>
 		<Description>Haptics for .NET MAUI: one IHapticPlayer API for Android, iOS, Mac Catalyst and Windows, with dependency injection support and safe fallbacks on devices without haptic hardware.</Description>
 		<PackageTags>maui;dotnet-maui;haptics;haptic-feedback;vibration;core-haptics;ios;android;mauimazing</PackageTags>
