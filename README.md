@@ -1,11 +1,13 @@
 # Mauimazing.Haptics
 
+[![NuGet](https://img.shields.io/nuget/v/Mauimazing.Haptics)](https://www.nuget.org/packages/Mauimazing.Haptics)
 [![CI](https://github.com/mauimazing/Mauimazing.Haptics/actions/workflows/ci.yml/badge.svg)](https://github.com/mauimazing/Mauimazing.Haptics/actions/workflows/ci.yml)
-[![NuGet](https://img.shields.io/nuget/v/Mauimazing.Haptics.svg)](https://www.nuget.org/packages/Mauimazing.Haptics)
-[![.NET MAUI 10](https://img.shields.io/badge/.NET%20MAUI-10-512BD4.svg)](https://dotnet.microsoft.com/apps/maui)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/LICENSE)
 
-Haptics for .NET MAUI. One `IHapticPlayer` API for Android, iOS, Mac Catalyst and Windows, with dependency injection support and safe fallbacks on devices without haptic hardware.
+Haptics for .NET MAUI. One `IHapticPlayer` API for Android, iOS, Mac Catalyst and Windows that plays system haptics and your own patterns, with safe fallbacks on devices without haptic hardware.
+Learn more at [mauimazing.com/docs/plugins/haptics](https://mauimazing.com/docs/plugins/haptics).
+
+[![Plugins for .NET MAUI. One API for Android, iOS, Mac Catalyst and Windows. Get started.](https://raw.githubusercontent.com/mauimazing/Mauimazing.Haptics/main/assets/readme-banner-lagoon.svg)](https://mauimazing.com/)
 
 ## Features
 
@@ -18,13 +20,29 @@ Haptics for .NET MAUI. One `IHapticPlayer` API for Android, iOS, Mac Catalyst an
 - **Nullable annotations and XML documentation** for every public API.
 - **Source Link and symbol packages**, so you can step into the library source while debugging.
 
+## Compatibility
+
+| Plugin | .NET MAUI | Android                | iOS          | Mac Catalyst | Windows              |
+| ------ | --------- | ---------------------- | ------------ | ------------ | -------------------- |
+| 0.x    | 10        | 5.0 (API 21) and later | 15 and later | 15 and later | 10.0.17763 and later |
+
+Haptics play on Android phones and on iPhones with a Taptic Engine. Mac Catalyst and Windows get a no-op implementation, and `IsSupported` is `false` there, as it is on simulators and iPads.
+
+## Demo
+
+The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/samples) folder has a .NET MAUI app for Android and iOS with a button for every system haptic, sliders for intensity and sharpness, and example patterns. The [sample README](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/samples/README.md) explains how to run it on a phone, which you need to feel haptics.
+
+## Guides
+
+- [System haptics](https://mauimazing.com/docs/plugins/haptics/system-haptics), which haptic fits which moment and how each platform plays it
+- [Custom patterns](https://mauimazing.com/docs/plugins/haptics/custom-patterns), what intensity and sharpness do on Android and on iOS
+- [Installation](https://mauimazing.com/docs/plugins/haptics/installation), the registration and the notes for each platform
+
 ## Installation
 
 ```shell
 dotnet add package Mauimazing.Haptics
 ```
-
-## Getting started
 
 Register the plugin in `MauiProgram.cs`:
 
@@ -36,7 +54,13 @@ builder
     .UseMauimazingHaptics();
 ```
 
-Then inject `IHapticPlayer` wherever you need it, and play a haptic:
+On Android, the package adds the `VIBRATE` permission to your app's manifest, so there is nothing else to set up.
+
+## Usage
+
+### Play a system haptic
+
+Inject `IHapticPlayer` and play one of the predefined haptics. `Play` returns immediately, works from any thread and does nothing on a device without haptic hardware:
 
 ```csharp
 public class CheckoutViewModel(IHapticPlayer hapticPlayer)
@@ -45,49 +69,11 @@ public class CheckoutViewModel(IHapticPlayer hapticPlayer)
 }
 ```
 
-If you don't use dependency injection, use the static `HapticPlayer.Default` instead:
+`SystemHaptic` has `Selection`, `Success`, `Warning`, `Error` and the impacts `LightImpact`, `MediumImpact`, `HeavyImpact`, `SoftImpact` and `RigidImpact`. They follow the user's haptics settings on both platforms.
 
-```csharp
-HapticPlayer.Default.Play(SystemHaptic.Selection);
-```
+### Design your own pattern
 
-## System haptics
-
-`Play(SystemHaptic)` plays a short, predefined haptic that feels like the haptics the platform uses itself. It returns immediately, and you can call it from any thread.
-
-| `SystemHaptic`                               | Use it when                                                              |
-| -------------------------------------------- | ------------------------------------------------------------------------ |
-| `Selection`                                  | A selection changes, for example when a picker moves to the next value   |
-| `Success`                                    | A task or action succeeded                                               |
-| `Warning`                                    | A task or action produced a warning                                      |
-| `Error`                                      | A task or action failed                                                  |
-| `LightImpact`, `MediumImpact`, `HeavyImpact` | UI elements collide or snap into place. Match the weight to their size.  |
-| `SoftImpact`, `RigidImpact`                  | Soft and flexible, or hard and rigid, UI elements collide                |
-
-How each platform plays them:
-
-- **iOS** uses UIKit's feedback generators (`UISelectionFeedbackGenerator`, `UINotificationFeedbackGenerator` and `UIImpactFeedbackGenerator`), so the haptics are the same ones the system uses.
-- **Android** uses the device's haptic primitives on Android 11 and later, where the device supports them. Otherwise it uses the predefined tick and click effects that the device maker tuned, on Android 10 and later, and short vibration patterns on older versions. On those older devices, if the vibration motor can't change its strength, stronger haptics play longer pulses.
-
-Haptics follow the user's settings. iOS skips them when System Haptics is turned off, and Android skips them when touch feedback is turned off.
-
-You don't need to check `IsSupported` before you call `Play`: on devices without haptic hardware, nothing happens. Use `IsSupported` to decide whether to show haptics settings in your app:
-
-```csharp
-public class SettingsViewModel(IHapticPlayer hapticPlayer)
-{
-    public bool HapticsAvailable => hapticPlayer.IsSupported;
-}
-```
-
-## Custom patterns
-
-`Play(HapticPattern)` plays a haptic you design yourself. A pattern is a list of events, and each event is a tap or a buzz:
-
-- A **tap** (`HapticEvent.Tap`) is a short, single impulse, like a knock.
-- A **buzz** (`HapticEvent.Buzz`) is a vibration that lasts as long as you say.
-
-Every event has an **intensity** and a **sharpness**, both from 0 to 1. Intensity sets how strong the event feels. Sharpness sets how it feels: low values feel round and dull, high values feel crisp and precise. `time` sets when the event starts, measured from the start of the pattern.
+A pattern is a list of taps and buzzes. Each has an intensity and a sharpness from 0 to 1, and a time measured from the start of the pattern:
 
 ```csharp
 var heartbeat = new HapticPattern(
@@ -99,80 +85,43 @@ var heartbeat = new HapticPattern(
 hapticPlayer.Play(heartbeat);
 ```
 
+Patterns are immutable, so create them once and reuse them. Playing a pattern stops the pattern that is playing.
+
+### Show haptics settings only where they work
+
+You don't need to check `IsSupported` before you call `Play`. Use it to decide whether your app offers haptics settings:
+
 ```csharp
-var rumble = new HapticPattern(
-[
-    HapticEvent.Buzz(intensity: 0.6f, sharpness: 0.1f, duration: TimeSpan.FromMilliseconds(600)),
-]);
+public bool HapticsAvailable => hapticPlayer.IsSupported;
 ```
 
-Patterns are immutable, so create them once and reuse them. Events can overlap. Like `Play(SystemHaptic)`, `Play(HapticPattern)` returns immediately and you can call it from any thread. Playing a pattern stops the pattern that is playing.
+### Use it without dependency injection
 
-Patterns aren't touch feedback, so Android plays them as media vibrations: turning off touch feedback doesn't skip them, but on Android 13 and later, turning off media vibration does.
+`HapticPlayer.Default` is the same instance that dependency injection resolves:
 
-How each platform plays them:
-
-- **iOS** plays patterns with Core Haptics, which supports intensity and sharpness directly. Overlapping events play together.
-- **Android** can't set sharpness directly:
-  - Patterns made only of taps use the device's haptic primitives on Android 11 and later, where the device supports them. Sharpness picks the primitive: low sharpness plays a thud, medium a click and high a tick. Intensity sets its strength.
-  - Patterns with buzzes, patterns with taps that start before the previous primitive ends, and devices without haptic primitives play as a waveform. Intensity sets the vibration strength, and where events overlap, the stronger one wins. If the vibration motor can't change its strength, stronger taps play longer pulses.
-
-## Platform support
-
-| Platform     | Minimum version | Haptics                         |
-| ------------ | --------------- | ------------------------------- |
-| Android      | API 21          | Yes                             |
-| iOS          | 15.0            | Yes (iPhone with Taptic Engine) |
-| Mac Catalyst | 15.0            | No-op (no haptic hardware)      |
-| Windows      | 10.0.17763.0    | No-op                           |
-
-Check `IHapticPlayer.IsSupported` before you rely on haptics. It returns `false` on simulators, iPads and Macs.
-
-On Android, playing haptics needs the `VIBRATE` permission. The package adds it to your app's manifest automatically, so you don't have to declare it.
-
-## Sample app
-
-The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/samples) folder has a .NET MAUI app for Android and iOS with a button for every system haptic, sliders to try intensity and sharpness, and example patterns. It also shows what the plugin detects on your device. Clone the repository and run it to try the plugin before you add it to your own app:
-
-```shell
-dotnet build samples/Mauimazing.Haptics.Sample -t:Run -f net10.0-android
-dotnet build samples/Mauimazing.Haptics.Sample -t:Run -f net10.0-ios
+```csharp
+HapticPlayer.Default.Play(SystemHaptic.Selection);
 ```
 
-Haptics need real hardware, so use a physical phone to test them. The [sample README](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/samples/README.md) explains how to run the app on an iPhone.
+## Documentation
 
-## Roadmap
+See [mauimazing.com/docs/plugins/haptics](https://mauimazing.com/docs/plugins/haptics) for the methods and types, and for how iOS and Android play each haptic.
 
-- [x] System haptics: selection, success, warning, error, impacts
-- [x] Custom patterns: taps and buzzes with intensity and sharpness
-- [ ] AHAP file playback on iOS and Android
-- [ ] Built-in pattern library
+## Development
 
-## Versioning and releases
-
-Mauimazing.Haptics follows [Semantic Versioning](https://semver.org). Releases are automated with [release-please](https://github.com/googleapis/release-please), and every release comes with release notes on the [releases page](https://github.com/mauimazing/Mauimazing.Haptics/releases) and in `CHANGELOG.md`.
-
-## Building from source
-
-Requirements: the .NET SDK pinned in `global.json`, the .NET MAUI workload (`dotnet workload install maui`), and for iOS the Xcode version that your workload requires.
+You need the .NET SDK pinned in `global.json`, the .NET MAUI workload (`dotnet workload install maui`) and, for iOS, the Xcode version that the workload requires.
 
 ```shell
 dotnet build Mauimazing.Haptics.slnx
 dotnet test --project tests/Mauimazing.Haptics.Tests
 ```
 
-Platform-specific code uses filename suffixes: `*.android.cs`, `*.ios.cs`, `*.maccatalyst.cs`, `*.macios.cs` (iOS and Mac Catalyst), `*.windows.cs` and `*.net.cs` (platform-neutral `net10.0`, used by the unit tests).
+Platform code is split by filename suffix: `*.android.cs`, `*.ios.cs`, `*.maccatalyst.cs`, `*.macios.cs` for iOS and Mac Catalyst, `*.windows.cs`, and `*.net.cs` for the plain `net10.0` target that the unit tests run.
 
-## Contributing
-
-Contributions are welcome. PRs are squash-merged and the PR title becomes the commit message, so PR titles must follow [Conventional Commits](https://www.conventionalcommits.org): `feat: …` for new features, `fix: …` for bug fixes, and `feat!: …` for breaking changes. Other types such as `docs:`, `chore:`, `ci:`, `test:` and `refactor:` don't trigger a release.
-
-release-please keeps a release PR with the next version and changelog up to date. Merging that PR publishes the package to NuGet.
-
-## Support
+Pull requests are squash-merged, so the title follows [Conventional Commits](https://www.conventionalcommits.org): `feat:` and `fix:` cause a release, `docs:`, `chore:`, `ci:`, `test:` and `refactor:` don't. [release-please](https://github.com/googleapis/release-please) keeps a release pull request with the next version and the changelog, and merging it publishes the package to NuGet. The versions follow [Semantic Versioning](https://semver.org) and are listed on the [releases page](https://github.com/mauimazing/Mauimazing.Haptics/releases).
 
 Report bugs and request features in [GitHub Issues](https://github.com/mauimazing/Mauimazing.Haptics/issues).
 
 ## License
 
-[MIT](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/LICENSE) © mauimazing
+See [LICENSE](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/LICENSE).

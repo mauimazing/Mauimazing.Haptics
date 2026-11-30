@@ -77,4 +77,4 @@ The sample uses a project reference so it always builds against the latest libra
 dotnet add package Mauimazing.Haptics
 ```
 
-Then follow [Getting started](../README.md#getting-started) in the main README.
+Then follow [Installation](../README.md#installation) and [Usage](../README.md#usage) in the main README.

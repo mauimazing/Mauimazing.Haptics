@@ -10,27 +10,28 @@
     <ContentPage.Resources>
         <Style x:Key="Card" TargetType="Border">
             <Setter Property="StrokeShape" Value="RoundRectangle 16" />
-            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource HairlineLight}, Dark={StaticResource HairlineDark}}" />
             <Setter Property="Padding" Value="20" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Paper}, Dark={StaticResource Gray900}}" />
         </Style>
 
         <Style x:Key="CardTitle" TargetType="Label">
-            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontFamily" Value="ManropeBold" />
             <Setter Property="FontSize" Value="18" />
             <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
         </Style>
 
         <Style x:Key="Section" TargetType="Label">
-            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontFamily" Value="ManropeBold" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
             <Setter Property="SemanticProperties.HeadingLevel" Value="Level3" />
         </Style>
 
         <Style x:Key="Caption" TargetType="Label">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
         </Style>
 
         <Style x:Key="Code" TargetType="Label">
@@ -41,16 +42,16 @@
 
         <Style x:Key="CodeResult" TargetType="Label" BasedOn="{StaticResource Code}">
             <Setter Property="FontAttributes" Value="Bold" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource PrimaryText}, Dark={StaticResource Primary}}" />
             <Setter Property="VerticalOptions" Value="Center" />
         </Style>
 
         <Style x:Key="RowName" TargetType="Label">
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
         </Style>
 
         <Style x:Key="RowValue" TargetType="Label">
-            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontFamily" Value="ManropeBold" />
             <Setter Property="HorizontalTextAlignment" Value="End" />
         </Style>
     </ContentPage.Resources>

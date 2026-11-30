@@ -24,9 +24,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
-		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
-		<MauiFont Include="Resources\Fonts\*" />
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#09A785" />
+		<!-- Android shows the middle two thirds of an adaptive icon, so the turtle is drawn at two thirds of its size there. -->
+		<MauiIcon Update="Resources\AppIcon\appicon.svg" ForegroundScale="0.667" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#09A785" BaseSize="128,128" />
+		<MauiFont Include="Resources\Fonts\*.ttf" />
 	</ItemGroup>
 
 	<ItemGroup>
