@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/mauimazing/Mauimazing.Haptics/compare/v0.1.1...v0.1.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* rename the NuGet package to Com.Mauimazing.Haptics ([05ad0ac](https://github.com/mauimazing/Mauimazing.Haptics/commit/05ad0acf64698f5a27c825f66d92819ce4ea943d))
+* rename the NuGet package to Com.Mauimazing.Haptics ([112458b](https://github.com/mauimazing/Mauimazing.Haptics/commit/112458bc58c14f4f148041928bfbcb5d4ea11e3d))
+
 ## [0.1.1](https://github.com/mauimazing/Mauimazing.Haptics/compare/v0.1.0...v0.1.1) (2026-11-28)
 
 
