@@ -1,6 +1,6 @@
 # Mauimazing.Haptics
 
-[![NuGet](https://img.shields.io/nuget/v/Mauimazing.Haptics)](https://www.nuget.org/packages/Mauimazing.Haptics)
+[![NuGet](https://img.shields.io/nuget/v/Com.Mauimazing.Haptics)](https://www.nuget.org/packages/Com.Mauimazing.Haptics)
 [![CI](https://github.com/mauimazing/Mauimazing.Haptics/actions/workflows/ci.yml/badge.svg)](https://github.com/mauimazing/Mauimazing.Haptics/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/mauimazing/Mauimazing.Haptics/blob/main/LICENSE)
 
@@ -41,7 +41,7 @@ The [`samples`](https://github.com/mauimazing/Mauimazing.Haptics/tree/main/sampl
 ## Installation
 
 ```shell
-dotnet add package Mauimazing.Haptics
+dotnet add package Com.Mauimazing.Haptics
 ```
 
 Register the plugin in `MauiProgram.cs`:

@@ -39,7 +39,7 @@
 	<ItemGroup>
 		<!--
 			The sample references the library source so you can test changes straight away.
-			In your own app, install the NuGet package instead: dotnet add package Mauimazing.Haptics
+			In your own app, install the NuGet package instead: dotnet add package Com.Mauimazing.Haptics
 		-->
 		<ProjectReference Include="..\..\src\Mauimazing.Haptics\Mauimazing.Haptics.csproj" />
 	</ItemGroup>

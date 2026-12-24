@@ -74,7 +74,7 @@ If signing fails, deploy once from Visual Studio or Rider with automatic provisi
 The sample uses a project reference so it always builds against the latest library source. In your own app, install the NuGet package instead:
 
 ```shell
-dotnet add package Mauimazing.Haptics
+dotnet add package Com.Mauimazing.Haptics
 ```
 
 Then follow [Installation](../README.md#installation) and [Usage](../README.md#usage) in the main README.

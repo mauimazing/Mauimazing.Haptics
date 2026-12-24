@@ -63,7 +63,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.release-please.outputs.version }}
         run: |
-          $expected = "artifacts/Mauimazing.Haptics.$env:RELEASE_VERSION.nupkg"
+          $expected = "artifacts/Com.Mauimazing.Haptics.$env:RELEASE_VERSION.nupkg"
           if (-not (Test-Path $expected)) {
             Write-Error "Expected $expected but found: $((Get-ChildItem artifacts).Name -join ', ')"
             exit 1
@@ -80,4 +80,4 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         # ALWAYS keep the backslash. On Windows, NuGet finds no packages for artifacts/*.nupkg.
-        run: dotnet nuget push "artifacts\*.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "artifacts\*.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
